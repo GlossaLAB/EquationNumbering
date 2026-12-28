@@ -5,7 +5,7 @@
         "Daniel Gracia Garallar",
         "glossaLAB Team"
     ],
-    "url": "https://www.mediawiki.org/wiki/Extension:EquationNumbering",
+    "url": "https://github.com/glossaLAB/EquationNumbering",
     "descriptionmsg": "equationnumbering-desc",
     "license-name": "MIT",
     "type": "parserhook",
