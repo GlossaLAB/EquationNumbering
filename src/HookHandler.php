@@ -3,11 +3,12 @@
 namespace MediaWiki\Extension\EquationNumbering;
 
 use MediaWiki\Extension\EquationNumbering\EquationNumbering;
+use MediaWiki\Hook\ParserAfterTidyHook;
 use MediaWiki\Hook\ParserFirstCallInitHook;
 use MediaWiki\Hook\ParserClearStateHook;
 use MediaWiki\Parser\Parser;
 
-class HookHandler implements ParserFirstCallInitHook, ParserClearStateHook {
+class HookHandler implements ParserFirstCallInitHook, ParserClearStateHook, ParserAfterTidyHook {
 
     private $service;
 
@@ -30,5 +31,14 @@ class HookHandler implements ParserFirstCallInitHook, ParserClearStateHook {
      */
     public function onParserClearState( $parser ): void {
         $this->service->clearState( $parser );
+    }
+
+    /**
+     * @param Parser $parser
+     * @param string &$text
+     * @return void
+     */
+    public function onParserAfterTidy( $parser, &$text ): void {
+        $this->service->resolveReferences( $parser, $text );
     }
 }

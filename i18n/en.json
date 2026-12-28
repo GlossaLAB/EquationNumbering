@@ -5,5 +5,8 @@
                         "glossaLAB Team"
                 ]
         },
-        "equationnumbering-desc": "Adds the <code>#autoeq</code> and <code>#refeq</code> parser functions to enable automatic numbering of mathematical expressions, resembling the LaTeX/amsmath <code>{equation}</code> environment"
+        "equationnumbering-desc": "Adds the <code>#autoeq</code> and <code>#refeq</code> parser functions to enable automatic numbering of mathematical expressions, resembling the LaTeX/amsmath <code>{equation}</code> environment",
+        "equationnumbering-duplicate-label-warning": "The equation label \"$1\" is used more than once. References to it lead to the first equation.",
+        "equationnumbering-duplicate-label-category": "Pages with duplicate equation labels",
+        "equationnumbering-duplicate-label-category-desc": "The page contains several equations with the same label."
 }

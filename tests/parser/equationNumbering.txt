@@ -1,0 +1,250 @@
+!! options
+version=2
+parsoid-compatible=wt2html,wt2wt
+!! end
+
+# Force the test runner to ensure the extension is loaded
+!! functionhooks
+autoeq
+refeq
+!! endfunctionhooks
+
+!! article
+Template:EqWithoutParams
+!! text
+{{#autoeq: A }}
+!! endarticle
+
+!! article
+Template:RefWithoutParams
+!! text
+{{#refeq: eq:a }}
+!! endarticle
+
+!! article
+Template:Box
+!! text
+<div class="box">{{{1}}}</div>
+!! endarticle
+
+!! test
+Reference after the equation
+!! wikitext
+{{#autoeq: A | eq:a }}
+
+See {{#refeq: eq:a }}.
+!! html/php
+<div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<p>See <a class="equation-ref" href="#eq:a">(1)</a>.
+</p>
+!! html/parsoid
+<div class="equation-container" id="eq:a" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+
+<p>See <span class="equation-ref" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:a ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span>.</p>
+!! end
+
+!! test
+Reference before the equation
+!! wikitext
+See {{#refeq: eq:b }} and {{#refeq: eq:a }}.
+
+{{#autoeq: A | eq:a }}
+{{#autoeq: B | eq:b }}
+!! html/php
+<p>See <a class="equation-ref" href="#eq:b">(2)</a> and <a class="equation-ref" href="#eq:a">(1)</a>.
+</p>
+<div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="eq:b"><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+!! html/parsoid
+<p>See <span class="equation-ref" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:b ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:b" class="mw-selflink-fragment">(2)</a></span> and <span class="equation-ref" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:a ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span>.</p>
+
+<div class="equation-container" id="eq:a" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="eq:b" about="#mwt4" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: B ","function":"autoeq"},"params":{"1":{"wt":" eq:b "}},"i":0}}]}'><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+!! end
+
+!! test
+Reference to a label that does not exist
+!! wikitext
+{{#autoeq: A | eq:a }}
+
+See {{#refeq: eq:nope }}.
+!! html/php
+<div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<p>See <span class="error" style="color: red; font-weight: bold;">Equation reference not found: eq:nope</span>.
+</p>
+!! html/parsoid
+<div class="equation-container" id="eq:a" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+
+<p>See <span class="error" about="#mwt2" typeof="mw:Transclusion" style="color: red; font-weight: bold;" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:nope ","function":"refeq"},"params":{},"i":0}}]}'>Equation reference not found: eq:nope</span>.</p>
+!! end
+
+!! test
+Equations without a label
+!! wikitext
+{{#autoeq: A }}
+{{#autoeq: B }}
+
+{{#refeq: eqnum-2 }}
+!! html/php
+<div class="equation-container" id="eqnum-1"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="eqnum-2"><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+<p><a class="equation-ref" href="#eqnum-2">(2)</a>
+</p>
+!! html/parsoid
+<div class="equation-container" id="eqnum-1" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="eqnum-2" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: B ","function":"autoeq"},"params":{},"i":0}}]}'><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+
+<p><span class="equation-ref" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eqnum-2 ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eqnum-2" class="mw-selflink-fragment">(2)</a></span></p>
+!! end
+
+!! test
+Template without parameters used twice
+!! wikitext
+{{EqWithoutParams}}
+{{EqWithoutParams}}
+{{#autoeq: B | eq:b }}
+
+{{#refeq: eq:b }}
+!! html/php
+<div class="equation-container" id="eqnum-1"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="eqnum-2"><span class="equation-expr">A</span><span class="equation-number">(2)</span></div>
+<div class="equation-container" id="eq:b"><span class="equation-expr">B</span><span class="equation-number">(3)</span></div>
+<p><a class="equation-ref" href="#eq:b">(3)</a>
+</p>
+!! html/parsoid
+<div class="equation-container" id="eqnum-1" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"EqWithoutParams","href":"./Template:EqWithoutParams"},"params":{},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="eqnum-2" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"EqWithoutParams","href":"./Template:EqWithoutParams"},"params":{},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(2)</span></div>
+<div class="equation-container" id="eq:b" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: B ","function":"autoeq"},"params":{"1":{"wt":" eq:b "}},"i":0}}]}'><span class="equation-expr">B</span><span class="equation-number">(3)</span></div>
+
+<p><span class="equation-ref" about="#mwt4" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:b ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:b" class="mw-selflink-fragment">(3)</a></span></p>
+!! end
+
+!! test
+Template with a reference, before and after the equation
+!! wikitext
+{{RefWithoutParams}}
+
+{{#autoeq: A | eq:a }}
+
+{{RefWithoutParams}}
+!! html/php
+<p><a class="equation-ref" href="#eq:a">(1)</a>
+</p>
+<div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<p><a class="equation-ref" href="#eq:a">(1)</a>
+</p>
+!! html/parsoid
+<p><span class="equation-ref" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"RefWithoutParams","href":"./Template:RefWithoutParams"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span></p>
+
+<div class="equation-container" id="eq:a" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+
+<p><span class="equation-ref" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"RefWithoutParams","href":"./Template:RefWithoutParams"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span></p>
+!! end
+
+!! test
+Labels with non-ASCII letters
+!! config
+wgFragmentMode=["html5"]
+!! wikitext
+{{#autoeq: A | α }}
+{{#autoeq: B | β }}
+{{#autoeq: C | eq:año }}
+
+{{#refeq: α }} {{#refeq: β }} {{#refeq: eq:año }}
+!! html/php
+<div class="equation-container" id="α"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="β"><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+<div class="equation-container" id="eq:año"><span class="equation-expr">C</span><span class="equation-number">(3)</span></div>
+<p><a class="equation-ref" href="#α">(1)</a> <a class="equation-ref" href="#β">(2)</a> <a class="equation-ref" href="#eq:año">(3)</a>
+</p>
+!! html/parsoid
+<div class="equation-container" id="α" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" α "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" id="β" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: B ","function":"autoeq"},"params":{"1":{"wt":" β "}},"i":0}}]}'><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+<div class="equation-container" id="eq:año" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: C ","function":"autoeq"},"params":{"1":{"wt":" eq:año "}},"i":0}}]}'><span class="equation-expr">C</span><span class="equation-number">(3)</span></div>
+
+<p><span class="equation-ref" about="#mwt4" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: α ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#α" class="mw-selflink-fragment">(1)</a></span> <span class="equation-ref" about="#mwt5" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: β ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#β" class="mw-selflink-fragment">(2)</a></span> <span class="equation-ref" about="#mwt6" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:año ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:año" class="mw-selflink-fragment">(3)</a></span></p>
+!! end
+
+!! test
+Labels with special characters
+!! config
+wgFragmentMode=["html5"]
+!! wikitext
+{{#refeq: a[b] ''c'' "d" <e> & f%41 }}
+
+{{#autoeq: A | a[b] ''c'' "d" <e> & f%41 }}
+
+{{#refeq: <script>alert( 1 )</script> }}
+!! html/php
+<p><a class="equation-ref" href="#a[b]_&#39;&#39;c&#39;&#39;_&quot;d&quot;_&lt;e&gt;_&amp;_f%2541">(1)</a>
+</p>
+<div class="equation-container" id="a[b]_&#39;&#39;c&#39;&#39;_&quot;d&quot;_&lt;e&gt;_&amp;_f%41"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<p><span class="error" style="color: red; font-weight: bold;">Equation reference not found: &lt;script&gt;alert( 1 )&lt;/script&gt;</span>
+</p>
+!! html/parsoid
+<p><span class="equation-ref" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: a[b] &apos;&apos;c&apos;&apos; \"d\" &lt;e> &amp; f%41 ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#a[b]_''c''_&quot;d&quot;_&lt;e>_&amp;_f%2541" class="mw-selflink-fragment">(1)</a></span></p>
+
+<div class="equation-container" id="a[b]_''c''_&quot;d&quot;_&lt;e>_&amp;_f%41" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" a[b] &apos;&apos;c&apos;&apos; \"d\" &lt;e> &amp; f%41 "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+
+<p><span class="error" about="#mwt3" typeof="mw:Transclusion" style="color: red; font-weight: bold;" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: &lt;script>alert( 1 )&lt;/script> ","function":"refeq"},"params":{},"i":0}}]}'>Equation reference not found: &lt;script>alert( 1 )&lt;/script></span></p>
+!! end
+
+!! test
+Duplicate label
+!! options
+cat
+!! wikitext
+{{#refeq: eq:a }}
+
+{{#autoeq: A | eq:a }}
+{{#autoeq: B | eq:a }}
+
+{{#refeq: eq:a }}
+!! metadata
+cat=Pages_with_duplicate_equation_labels sort=
+!! html/php
+<p><a class="equation-ref" href="#eq:a">(1)</a>
+</p>
+<div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container"><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+<p><a class="equation-ref" href="#eq:a">(1)</a>
+</p>
+!! html/parsoid
+<p><span class="equation-ref" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:a ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span></p>
+
+<div class="equation-container" id="eq:a" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: A ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr">A</span><span class="equation-number">(1)</span></div>
+<div class="equation-container" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: B ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr">B</span><span class="equation-number">(2)</span></div>
+
+<p><span class="equation-ref" about="#mwt4" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:a ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span></p>
+!! end
+
+!! test
+Wikitext in the equation
+!! wikitext
+{{#autoeq: [[Main Page]] and '''bold''' | eq:a }}
+!! html/php
+<div class="equation-container" id="eq:a"><span class="equation-expr"><a href="/index.php?title=Main_Page&amp;action=edit&amp;redlink=1" class="new" title="Main Page (page does not exist)">Main Page</a> and <b>bold</b></span><span class="equation-number">(1)</span></div>
+!! html/parsoid
+<div class="equation-container" id="eq:a" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#autoeq: [[Main Page]] and &apos;&apos;&apos;bold&apos;&apos;&apos; ","function":"autoeq"},"params":{"1":{"wt":" eq:a "}},"i":0}}]}'><span class="equation-expr"><a rel="mw:WikiLink" href="./Main_Page?action=edit&amp;redlink=1" title="Main Page" class="new" typeof="mw:LocalizedAttrs" data-mw-i18n='{"title":{"lang":"x-page","key":"red-link-title","params":["Main Page"]}}'>Main Page</a> and <b>bold</b></span><span class="equation-number">(1)</span></div>
+!! end
+
+!! test
+Equation in a template parameter
+!! wikitext
+{{Box|{{#autoeq: A | eq:a }}}}
+
+{{Box|1={{#autoeq: B | eq:b }}}}
+
+{{#refeq: eq:a }} {{#refeq: eq:b }}
+!! html/php
+<div class="box"><div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div></div>
+<div class="box"><div class="equation-container" id="eq:b"><span class="equation-expr">B</span><span class="equation-number">(2)</span></div></div>
+<p><a class="equation-ref" href="#eq:a">(1)</a> <a class="equation-ref" href="#eq:b">(2)</a>
+</p>
+!! html/parsoid
+<div class="box" about="#mwt1" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"Box","href":"./Template:Box"},"params":{"1":{"wt":"{{#autoeq: A | eq:a }}"}},"i":0}}]}'><div class="equation-container" id="eq:a"><span class="equation-expr">A</span><span class="equation-number">(1)</span></div></div>
+
+<div class="box" about="#mwt2" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"Box","href":"./Template:Box"},"params":{"1":{"wt":"{{#autoeq: B | eq:b }}"}},"i":0}}]}'><div class="equation-container" id="eq:b"><span class="equation-expr">B</span><span class="equation-number">(2)</span></div></div>
+
+<p><span class="equation-ref" about="#mwt3" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:a ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:a" class="mw-selflink-fragment">(1)</a></span> <span class="equation-ref" about="#mwt4" typeof="mw:Transclusion" data-mw='{"parts":[{"template":{"target":{"wt":"#refeq: eq:b ","function":"refeq"},"params":{},"i":0}}]}'><a rel="mw:WikiLink" href="./Parser_test#eq:b" class="mw-selflink-fragment">(2)</a></span></p>
+!! end

@@ -36,7 +36,19 @@
 	},
     "Hooks": {
         "ParserFirstCallInit": "EquationNumbering",
-        "ParserClearState": "EquationNumbering"
+        "ParserClearState": "EquationNumbering",
+        "ParserAfterTidy": "EquationNumbering"
     },
+    "ParsoidModules": [
+        {
+            "name": "EquationNumbering",
+            "domProcessors": [
+                "MediaWiki\\Extension\\EquationNumbering\\ParsoidReferenceProcessor"
+            ]
+        }
+    ],
+    "TrackingCategories": [
+        "equationnumbering-duplicate-label-category"
+    ],
     "manifest_version": 2
 }
