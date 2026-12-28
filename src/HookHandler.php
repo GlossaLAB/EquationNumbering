@@ -19,7 +19,7 @@ class HookHandler implements ParserFirstCallInitHook, ParserClearStateHook {
      * @param Parser $parser
      * @return void
      */
-    public function onParserFirstCallInit( Parser $parser ): void {
+    public function onParserFirstCallInit( $parser ): void {
         $parser->setFunctionHook( 'autoeq', [ $this->service, 'renderAutoNumEquation' ], Parser::SFH_OBJECT_ARGS );
         $parser->setFunctionHook( 'refeq', [ $this->service, 'renderRefEquation' ], Parser::SFH_OBJECT_ARGS );
     }
@@ -28,7 +28,7 @@ class HookHandler implements ParserFirstCallInitHook, ParserClearStateHook {
      * @param Parser $parser
      * @return void
      */
-    public function onParserClearState( Parser $parser ): void {
+    public function onParserClearState( $parser ): void {
         $this->service->clearState( $parser );
     }
 }
